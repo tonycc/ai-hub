@@ -249,6 +249,12 @@ entries:
         claims = {
             "actor_type": actor_type,
         }
+        # 不可变员工工号：跨系统映射的稳定键。sub 是手机号，会随改号变化；
+        # employee_no 由管理员/HR 同步写入 attributes.employee_no，用户不可自改。
+        if actor_type == "user":
+            employee_no = request.user.attributes.get("employee_no")
+            if employee_no:
+                claims["employee_no"] = employee_no
         if actor_type == "service":
             # Prefer the explicit application_id attribute set by credential
             # provisioning; otherwise derive the application from Authentik's
